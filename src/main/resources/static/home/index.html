@@ -8,6 +8,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/shared/style-common.css">
     <link rel="stylesheet" href="/home/style-dashboard.css">
+    <link rel="stylesheet" href="/home/ranking.css">
+    <link rel="stylesheet" href="/home/graficos.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +26,78 @@
         <p id="Sub-Titulo">Visão geral do sistema</p>
        <span id="Status">Verificando...</span>
     </div>
+
+<section class="graficos">
+    <h2 class="titulo-bloco">Análise de vendas</h2>
+     <br>
+    <div class="grafico-card">
+        <h3>Top 5 produtos (R$)</h3>
+        <div class="grafico-area"><canvas id="grafico-produtos"></canvas></div>
+    </div>
+    <div class="grafico-card">
+        <h3>Formas de pagamento (nº de vendas)</h3>
+        <div class="grafico-area"><canvas id="grafico-pagamento"></canvas></div>
+    </div>
+    <br>
+        <div class="grafico-card grafico-largo">
+        <h3>Faturamento por dia</h3>
+        <div class="grafico-area"><canvas id="grafico-dia"></canvas></div>
+    </div>
+</section>
+<br><br><br>
+    <section class="ranking">
+    <div class="ranking-topo">
+        <h2 class="titulo-bloco">Ranking de vendedores</h2>
+        <div class="ranking-filtros">
+            <select id="filtro-ano" class="form-select form-select-sm">
+                <option value="">Todos os anos</option>
+            </select>
+            <select id="filtro-mes" class="form-select form-select-sm">
+                <option value="">Todos os meses</option>
+            </select>
+        </div>
+    </div>
+    <div class="ranking-resumo">
+        <div class="relatorio-card">
+            <span>Faturamento top 3</span>
+            <strong id="top3-faturamento">R$ 0,00</strong>
+            <small id="top3-faturamento-pct">0% do total</small>
+        </div>
+        <div class="relatorio-card">
+            <span>Itens vendidos top 3</span>
+            <strong id="top3-itens">0</strong>
+            <small id="top3-itens-pct">0% do total</small>
+        </div>
+        <div class="relatorio-card">
+            <span>Nº de vendas top 3</span>
+            <strong id="top3-vendas">0</strong>
+            <small id="top3-vendas-pct">0% do total</small>
+        </div>
+    </div>
+
+    <div class="ranking-corpo">
+        <div id="podio" class="podio"></div>
+        <table class="table table-dark table-hover ranking-tabela">
+            <thead>
+                <tr><th>Rank</th><th>Foto</th><th>Vendedor</th><th>Faturamento</th></tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+        </table>
+    </div>
+</section>
+<br><br><br>
+    <section class="relatorios-dashboard">
+        <div class="relatorio-header">
+            <div>
+                <h2>Relatórios</h2>
+                <p>Resumo das vendas e movimentação do estoque</p>
+            </div>
+            <button type="button" class="btn btn-outline-light btn-sm" onclick="carregarRelatoriosDashboard()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Atualizar
+            </button>
+        </div>
+
+
 
     <div id="cards">
         <div class="card dashboard-card produtos">
@@ -63,17 +137,7 @@
             </div>
         </div>
     </div>
-
-    <section class="relatorios-dashboard">
-        <div class="relatorio-header">
-            <div>
-                <h2>Relatórios</h2>
-                <p>Resumo das vendas e movimentação do estoque</p>
-            </div>
-            <button type="button" class="btn btn-outline-light btn-sm" onclick="carregarRelatoriosDashboard()">
-                <i class="bi bi-arrow-clockwise me-1"></i> Atualizar
-            </button>
-        </div>
+<br><br>
 
         <div class="relatorio-grid">
             <div class="relatorio-card">
@@ -97,7 +161,7 @@
                 <strong id="rel-pagamento-top">Sem vendas</strong>
             </div>
         </div>
-
+<br>
         <div class="relatorio-historico">
             <h3>Histórico de vendas</h3>
             <div id="dashboard-historico-vendas" class="ultimas-vendas"></div>
@@ -199,5 +263,9 @@
         .catch(error => console.error('Erro ao carregar navbar:', error));
     </script>
     <script src="/home/script-dashboard.js"></script>
+    <script src="/home/ranking.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/home/graficos.js"></script>
+    
 </body>
 </html>

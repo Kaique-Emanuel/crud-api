@@ -16,6 +16,12 @@
   margin-top: -20px;
 }
 
+.titulo-bloco {
+  font-family: "Archivo Black", sans-serif;
+  color: #fff;
+  margin: 0;
+}
+
 #cards {
   font-family: "Share Tech", sans-serif;
   margin: 40px;
@@ -193,4 +199,65 @@
   display: block;
   color: #aaa;
   margin-top: 2px;
+}
+
+
+
+/* Container dos filtros (opcional, caso queira dar um espaçamento entre eles) */
+#filtro-ano,
+#filtro-mes {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #1f2221;
+  color: #f3f5f4;
+  border: 1px solid #353b38;
+  border-radius: 8px;
+  padding: 7px 32px 7px 12px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 145px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+  /* Setinha personalizada em verde/cinza claro */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2300ff88' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+}
+
+#filtro-ano:hover,
+#filtro-mes:hover {
+  border-color: #00ff88;
+  background-color: #252a28;
+}
+
+#filtro-ano:focus,
+#filtro-mes:focus {
+  border-color: #00ff88;
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.15);
+}
+
+/* Cor das opções dentro do menu aberto */
+#filtro-ano option,
+#filtro-mes option {
+  background-color: #1b1d1c;
+  color: #f3f5f4;
+}
+
+.relatorio-header .btn-outline-light {
+  background-color: #1f2221;
+  border: 1px solid #353b38;
+  color: #f3f5f4;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.relatorio-header .btn-outline-light:hover {
+  background-color: rgba(0, 255, 136, 0.12);
+  border-color: #00ff88;
+  color: #00ff88;
 }
