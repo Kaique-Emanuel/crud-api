@@ -37,3 +37,4 @@ cookies.txt
 .env
 application-local.properties
 cookies.txt
+local.properties

@@ -72,12 +72,15 @@
         }
     }
 
+
+
     // processa o cadastro dr novo usuário
     async function cadastrar() {
         const login     = document.getElementById('login').value.trim();
         const email     = document.getElementById('email').value.trim();
         const senha     = document.getElementById('senha').value;
         const confirmar = document.getElementById('confirmarSenha').value;
+        const chave = document.getElementById('chave').value;
 
         document.getElementById('alertErro').classList.remove('show');
         document.getElementById('alertSucesso').classList.remove('show');
@@ -103,14 +106,15 @@
             const res = await fetch(API, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ login, email, senha })
+                body: JSON.stringify({ login, email, senha, chave })
             });
 
             if (res.ok) {
                 document.getElementById('alertSucesso').classList.add('show');
                 setTimeout(() => window.location.href = '/login/login.html', 2000);
             } else {
-                mostrarErro('Esse usuário ou e-mail já está em uso.');
+                const dados = await res.json();
+                mostrarErro(dados.mensagem || 'Não foi possível cadastrar.');
             }
         } catch (err) {
             mostrarErro('Não foi possível conectar ao servidor.');

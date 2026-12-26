@@ -261,3 +261,6 @@
   border-color: #00ff88;
   color: #00ff88;
 }
+
+/* quem não é admin não vê */
+body:not(.admin) .so-admin { display: none !important; }

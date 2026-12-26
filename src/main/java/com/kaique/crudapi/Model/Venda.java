@@ -20,6 +20,8 @@ public class Venda {
     private Double valorTotal;
     private String formaPagamento;
     private LocalDateTime dataHora;
+    private String vendedor;
+
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -37,4 +39,7 @@ public class Venda {
     public void setFormaPagamento(String formaPagamento) { this.formaPagamento = formaPagamento; }
     public LocalDateTime getDataHora() { return dataHora; }
     public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
+    public String getVendedor() { return vendedor; }
+    public void setVendedor(String vendedor) { this.vendedor = vendedor; }
+
 }

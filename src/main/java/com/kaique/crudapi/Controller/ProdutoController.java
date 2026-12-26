@@ -7,6 +7,7 @@ import com.kaique.crudapi.Service.ProdutoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -84,8 +85,9 @@ public class ProdutoController {
 
     @PostMapping("/{id}/vender")
     // faz a venda e atualiza estoque
-    public ResponseEntity<?> venderProduto(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> venderProduto(@PathVariable Long id, @RequestBody Map<String, Object> body,  Principal principal) {
         Produto produto = service.buscarProduto(id);
+
         if (produto == null) return ResponseEntity.notFound().build();
 
         int quantidadeVendida = parseQuantidade(body.get("quantidade"));
@@ -114,6 +116,7 @@ public class ProdutoController {
         venda.setValorUnitario(produto.getValor() != null ? produto.getValor() : 0.0);
         venda.setValorTotal(venda.getValorUnitario() * quantidadeVendida);
         venda.setFormaPagamento(formaPagamento);
+        venda.setVendedor(principal.getName());
         venda.setDataHora(LocalDateTime.now());
 
         return ResponseEntity.ok(service.registrarVenda(produto, venda));
@@ -144,5 +147,6 @@ public class ProdutoController {
             return 0;
         }
     }
+    
 
 }

@@ -28,7 +28,7 @@
     </div>
 
 <section class="graficos">
-    <h2 class="titulo-bloco">Análise de vendas</h2>
+    <h2 class="titulo-bloco" id="titulo-analise">Análise de vendas</h2>
      <br>
     <div class="grafico-card">
         <h3>Top 5 produtos (R$)</h3>
@@ -57,7 +57,7 @@
             </select>
         </div>
     </div>
-    <div class="ranking-resumo">
+    <div class="card dashboard-card valor so-admin">
         <div class="relatorio-card">
             <span>Faturamento top 3</span>
             <strong id="top3-faturamento">R$ 0,00</strong>
@@ -89,8 +89,8 @@
     <section class="relatorios-dashboard">
         <div class="relatorio-header">
             <div>
-                <h2>Relatórios</h2>
-                <p>Resumo das vendas e movimentação do estoque</p>
+                <h2 id="titulo-relatorio">Relatórios</h2>
+                <p id="sub-relatorio">Resumo das vendas e movimentação do estoque</p>
             </div>
             <button type="button" class="btn btn-outline-light btn-sm" onclick="carregarRelatoriosDashboard()">
                 <i class="bi bi-arrow-clockwise me-1"></i> Atualizar
@@ -100,7 +100,7 @@
 
 
     <div id="cards">
-        <div class="card dashboard-card produtos">
+        <div class="card dashboard-card valor so-admin">
             <div class="card-content">
                 <div>
                     <p class="text">Produtos</p>
@@ -118,7 +118,7 @@
             </div>
         </div>
 
-        <div class="card dashboard-card valor">
+        <div class="card dashboard-card entrada so-admin">
             <div class="card-content">
                 <div>
                     <p class="text">Valor Total</p>
@@ -163,7 +163,7 @@
         </div>
 <br>
         <div class="relatorio-historico">
-            <h3>Histórico de vendas</h3>
+            <h3 id="titulo-historico">Histórico de vendas</h3>
             <div id="dashboard-historico-vendas" class="ultimas-vendas"></div>
         </div>
     </section>
@@ -266,6 +266,7 @@
     <script src="/home/ranking.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="/home/graficos.js"></script>
+    <script src="/home/permissoes.js"></script>
     
 </body>
 </html>

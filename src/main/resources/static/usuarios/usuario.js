@@ -202,3 +202,7 @@ function renderizarCards(lista) {
                 });
         }
 
+fetch('/usuario/chave-cadastro')
+    .then(res => res.ok ? res.json() : Promise.reject())
+    .then(dados => setText('chave-cadastro', dados.chave))
+    .catch(() => setText('chave-cadastro', 'indisponível'));

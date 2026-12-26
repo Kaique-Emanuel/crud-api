@@ -7,17 +7,23 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+
+
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/usuario")
+
 // controller de usuario
 public class UsuarioController {
+    @Value("${app.chave-cadastro}")
+    private String chaveCadastro;
 
     private final UsuarioService service;
     private final PasswordEncoder passwordEncoder;
@@ -53,11 +59,43 @@ public class UsuarioController {
         return ResponseEntity.ok(usuario);
     }
 
-    @PostMapping
-    public Usuario salvar(@RequestBody Usuario usuario) {
-        usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
-        return service.salvar(usuario);
+@PostMapping
+public ResponseEntity<Map<String, String>> cadastrar(@RequestBody Map<String, String> body) {
+    String login = body.getOrDefault("login", "").trim();
+    String email = body.getOrDefault("email", "").trim();
+    String senha = body.getOrDefault("senha", "");
+    String chave = body.getOrDefault("chave", "");
+
+    // chave vazia no servidor = ninguém se cadastra
+    if (chaveCadastro.isBlank() || !chaveCadastro.equals(chave)) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("mensagem", "Chave de acesso inválida."));
     }
+    if (login.isBlank() || senha.length() < 6) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("mensagem", "Informe o usuário e uma senha com 6 caracteres ou mais."));
+    }
+    if (service.buscarPorLogin(login) != null) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("mensagem", "Esse usuário já está em uso."));
+    }
+
+    // o servidor monta o usuário: quem se cadastra é sempre USER
+    Usuario usuario = new Usuario();
+    usuario.setLogin(login);
+    usuario.setEmail(email);
+    usuario.setSenha(passwordEncoder.encode(senha));
+    usuario.setRole("USER");
+    service.salvar(usuario);
+
+    return ResponseEntity.ok(Map.of("mensagem", "Conta criada."));
+}
+
+@GetMapping("/chave-cadastro")
+public ResponseEntity<Map<String, String>> verChave(Authentication auth) {
+    if (!ehAdmin(auth)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    return ResponseEntity.ok(Map.of("chave", chaveCadastro));
+}
 
     @PostMapping("/foto")
     public ResponseEntity<Map<String, String>> atualizarMinhaFoto(@RequestBody Map<String, String> body, Authentication auth) {
