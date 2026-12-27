@@ -6,6 +6,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/shared/style-common.css">
     <link rel="stylesheet" href="/produtos/produtos.css">
+    <link rel="stylesheet" href="/produtos/caixa.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,84 +18,89 @@
 
 
 <div class="container-fluid mt-5 pt-4">
+  <h2 id="Titulo-Principal">📦 Produtos</h2>
+
+  <div class="abas">
+      <button type="button" data-aba="vender" class="ativa"><i class="bi bi-cart3"></i> Vender</button>
+      <button type="button" data-aba="estoque"><i class="bi bi-box-seam"></i> Estoque</button>
+  </div>
+
+  <section id="aba-vender">
+<div class="caixa">
+        <section class="vitrine">
+            
+            <label class="busca">
+                <i class="bi bi-search"></i>
+                <input type="search" id="busca" placeholder="Buscar por nome ou ID (Enter adiciona o primeiro)" autocomplete="off">
+            </label>
+            <div id="produtos" class="grade"></div>
+        </section>
+
+        <aside class="carrinho">
+            <div class="carrinho-topo">
+                <h2><i class="bi bi-cart3"></i> Carrinho</h2>
+                <button type="button" id="limpar" class="link">Limpar</button>
+            </div>
+            <ul id="itens"></ul>
+
+            <div class="total"><span>Total <small id="qtd-itens"></small></span><strong id="total">R$ 0,00</strong></div>
+
+            <div class="pagamentos">
+                <button type="button" data-forma="Dinheiro"><i class="bi bi-cash"></i>Dinheiro</button>
+                <button type="button" data-forma="Pix"><i class="bi bi-qr-code"></i>Pix</button>
+                <button type="button" data-forma="Cartão de débito"><i class="bi bi-credit-card"></i>Débito</button>
+                <button type="button" data-forma="Cartão de crédito"><i class="bi bi-credit-card-2-front"></i>Crédito</button>
+            </div>
+
+            <div id="area-dinheiro" hidden>
+                <label for="recebido">Valor recebido (R$)</label>
+                <input type="number" id="recebido" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+                <div class="atalhos" id="atalhos"></div>
+                <div class="troco"><span id="troco-rotulo">Troco</span><strong id="troco">R$ 0,00</strong></div>
+            </div>
+
+            <p id="aviso" role="alert"></p>
+            <button type="button" id="finalizar" class="finalizar" disabled>Finalizar venda</button>
+        </aside>
+    </div>
+
+      </section>
+
+  <section id="aba-estoque" hidden>
   <div class="row">
 
 
     <div class="col-md-8" >
 
-   <h2 id="Titulo-Principal" >📦 Produtos</h2>
 
-      <button id="btn-visualizacao-desativados" class="btn btn-sm btn-outline-secondary mb-3" onclick="alternarVisualizacaoDesativados()">
+      <div class="resumo">
+          <div><span>Produtos</span><strong id="res-produtos">0</strong></div>
+          <div class="baixo"><span>Estoque baixo</span><strong id="res-baixo">0</strong></div>
+          <div class="zerado"><span>Sem estoque</span><strong id="res-zerado">0</strong></div>
+      </div>
+
+      <div class="barra">
+          <label class="busca">
+              <i class="bi bi-search"></i>
+              <input type="search" id="busca-estoque" placeholder="Buscar por nome ou ID" autocomplete="off">
+          </label>
+          <button id="btn-visualizacao-desativados" class="btn btn-sm btn-outline-secondary " onclick="alternarVisualizacaoDesativados()">
           <i class="bi bi-archive"></i> Ver produtos desativados
       </button>
+      </div>
 
-      <div class="tabela-scroll">
-        <table class="table table-dark table-hover table-striped text-center">
-          
-          <thead class="table-success text-dark">
-            <tr>
-              <th>ID</th>
-              <th>Nome</th>
-              <th>Valor</th>
-              <th>Qtd</th>
-              <th>Vendas</th>
-              <th>Vender</th>
-              <th>Entrada</th>
-              <th>Editar</th>
-              <th>Excluir</th>
-            </tr>
+      <div class="tabela-scroll estoque-card">
+        <table class="estoque">
+          <thead>
+            <tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Vendas</th><th>Ações</th></tr>
           </thead>
-
           <tbody id="produto-tbody"></tbody>
-
         </table>
       </div>
 
     </div>
 
             <div class="col-md-3">
-                <div class="dashboard-card valor mb-4 venda-card">
-                    <div class="card-content d-block">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <div>
-                                <p class="text mb-1">Venda Rápida</p>
-                                <h5 class="text-white mb-0">Registrar saída</h5>
-                            </div>
-                            <i class="bi bi-cart-check icon" style="font-size: 30px;"></i>
-                        </div>
-
-                        <div class="mb-3 venda-busca-wrapper">
-                            <label class="form-label text-secondary">Produto</label>
-                            <input type="hidden" id="venda-produto">
-                            <input type="text" id="venda-busca" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Buscar por nome..." autocomplete="off">
-                            <div id="venda-resultados" class="venda-resultados"></div>
-                            <small id="venda-produto-info" class="d-block mt-2 text-secondary">Nenhum produto selecionado.</small>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label text-secondary">Quantidade</label>
-                            <input type="number" id="venda-quantidade" class="form-control form-control-sm bg-dark text-white border-secondary" min="1" value="1">
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label text-secondary">Forma de pagamento</label>
-                            <select id="venda-pagamento" class="form-select form-select-sm bg-dark text-white border-secondary">
-                                <option value="">Selecione...</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Pix">Pix</option>
-                                <option value="Cartão de débito">Cartão de débito</option>
-                                <option value="Cartão de crédito">Cartão de crédito</option>
-                            </select>
-                        </div>
-
-                        <button type="button" class="btn btn-success w-100" onclick="registrarVendaSelecionada()">
-                            <i class="bi bi-cash-coin me-1"></i> Vender
-                        </button>
-
-                        <small id="venda-feedback" class="d-block mt-3 text-secondary"></small>
-                    </div>
-                </div>
-
                 <div class="dashboard-card alerta mb-4">
                     <div class="card-content">
                         <div>
@@ -115,9 +121,24 @@
 </div>
             </div>
   </div>
+  </section>
 </div>
 
-<div class="modal fade" id="modalCadastro" tabindex="-1" aria-labelledby="modalCadastroProdutoLabel" aria-hidden="true">
+<div id="recibo" class="recibo" hidden>
+        <div class="cupom">
+            <h3>COMPROVANTE DE VENDA</h3>
+            <p id="recibo-info"></p>
+            <table><tbody id="recibo-itens"></tbody></table>
+            <dl id="recibo-totais"></dl>
+            <p class="obrigado">Obrigado pela preferência!<br><small>Documento sem valor fiscal</small></p>
+            <div class="acoes">
+                <button type="button" id="imprimir"><i class="bi bi-printer"></i> Imprimir</button>
+                <button type="button" id="nova" class="principal">Nova venda</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCadastro" tabindex="-1" aria-labelledby="modalCadastroProdutoLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content bg-dark text-white">
       <div class="modal-header border-secondary">
@@ -232,6 +253,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/shared/script-common.js"></script>
 <script src="/produtos/produtos.js"></script>
+<script src="/produtos/caixa.js"></script>
 
    <script>
 fetch('/shared/navbar.html')

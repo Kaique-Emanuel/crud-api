@@ -91,7 +91,9 @@ function desenharBarras(id, rotulos, valores, eixo) {
 }
 
 function graficoPagamentos(vendas) {
-    const totais = somarPor(vendas, v => v.formaPagamento, () => 1); // conta vendas
+    // uma compra com vários itens conta uma vez só
+    const compras = [...new Map(vendas.map(v => [v.codigoVenda || v.id, v])).values()];
+    const totais = somarPor(compras, v => v.formaPagamento, () => 1);
     const nomes = Object.keys(totais);
 
     new Chart(document.getElementById('grafico-pagamento'), {

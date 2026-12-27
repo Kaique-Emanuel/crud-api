@@ -1,6 +1,5 @@
 // produtos.js - só o que rola na tela de produtos
 
-let produtosVendaCache = [];
 let mostrandoDesativados = false;
 
 // inicia a página de produtos
@@ -15,8 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (document.getElementById('produto-tbody')) carregarProdutos();
-    if (document.getElementById('venda-produto')) carregarProdutosVenda();
-    if (document.getElementById('venda-busca')) configurarBuscaVenda();
 
     monitorarSistema();
     setInterval(monitorarSistema, 15000);
@@ -43,68 +40,87 @@ function carregarProdutos() {
         .catch(err => console.error('Erro ao carregar produtos:', err));
 }
 
+// guarda a lista carregada para a busca filtrar sem chamar o servidor
+let listaAtual = [];
+
 function renderizarTabelaProdutos(data, desativados) {
+    listaAtual = data;
+    const estoque = p => p.quantidade || 0;
+    setText('res-produtos', data.length);
+    setText('res-baixo', data.filter(p => estoque(p) > 0 && estoque(p) < 5).length);
+    setText('res-zerado', data.filter(p => estoque(p) <= 0).length);
+    desenharTabela();
+}
+
+function desenharTabela() {
     const tbody = document.getElementById('produto-tbody');
     if (!tbody) return;
 
-    tbody.innerHTML = '';
-    let totalVendas = 0;
+    const termo = (document.getElementById('busca-estoque')?.value || '').trim().toLowerCase();
+    const id = termo.replace('#', '');
+    const lista = listaAtual.filter(p =>
+        String(p.id) === id || (p.nome || '').toLowerCase().includes(termo));
 
-    const headerAcoes = document.querySelector('thead tr th:last-child');
-    if (headerAcoes) {
-        headerAcoes.innerText = desativados ? 'Reativar' : 'Excluir';
-    }
+    // textContent não interpreta HTML, então um nome malicioso aparece só como texto
+    const criar = (tag, classe, texto) => {
+        const elemento = document.createElement(tag);
+        if (classe) elemento.className = classe;
+        if (texto !== undefined) elemento.textContent = texto;
+        return elemento;
+    };
+    const botao = (icone, classe, titulo, acao) => {
+        const b = criar('button', `acao ${classe}`);
+        b.type = 'button';
+        b.title = titulo;
+        b.setAttribute('aria-label', titulo);
+        b.append(criar('i', `bi ${icone}`));
+        b.onclick = acao;
+        return b;
+    };
 
-    if (data.length === 0) {
-        const trVazio = document.createElement('tr');
-        trVazio.innerHTML = `
-            <td colspan="8" class="text-center text-secondary" style="padding: 3rem 0;">
-                <i class="bi ${desativados ? 'bi-archive' : 'bi-inbox'} me-2"></i>
-                ${desativados ? 'Nenhum produto desativado no momento.' : 'Nenhum produto cadastrado ainda. Use o menu Gestão > Cadastrar para adicionar o primeiro produto.'}
-            </td>`;
-        tbody.appendChild(trVazio);
-    } else {
-        data.forEach(p => {
-        totalVendas += p.vendas || 0;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${p.id}</td>
-            <td>${p.nome}</td>
-            <td>R$ ${(p.valor || 0).toFixed(2)}</td>
-            <td>${p.quantidade}</td>
-            <td>${p.vendas || 0}</td>
-            <td>
-                <button class="btn btn-sm btn-success" onclick="selecionarProdutoVendaPorId(${p.id})">
-                    <i class="bi bi-cart-check"></i>
-                </button>
-            </td>
-            <td>
-                <button class="btn btn-sm btn-primary" onclick="abrirEntradaEstoque(${p.id})">
-                    <i class="bi bi-plus-square"></i>
-                </button>
-            </td>
-            <td>
-                <button class="btn btn-sm btn-warning" onclick="abrirFormEdicao(${p.id})">
-                    <i class="bi bi-pencil-square"></i>
-                </button>
-            </td>
-            <td>
-                ${desativados ? `<button class="btn btn-sm btn-outline-success" onclick="reativarProduto(${p.id})">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </button>` : `<button class="btn btn-sm btn-danger" onclick="deletarProduto(${p.id})">
-                    <i class="bi bi-trash"></i>
-                </button>`}
-            </td>`;
-        tbody.appendChild(tr);
+    tbody.replaceChildren(...lista.map(p => {
+        const info = criar('div');
+        info.append(criar('strong', '', p.nome), criar('small', '', `ID #${p.id}`));
+        const produto = criar('div', 'item');
+        produto.append(criar('span', 'letra', (p.nome || '?').charAt(0).toUpperCase()), info);
+
+        const qtd = p.quantidade || 0;
+        const nivel = qtd <= 0 ? 'zerado' : qtd < 5 ? 'baixo' : 'ok';
+        const selo = criar('span', `selo ${nivel}`, qtd <= 0 ? 'Sem estoque' : `${qtd} un.`);
+
+        const acoes = criar('div', 'acoes-linha');
+        if (mostrandoDesativados) {
+            acoes.append(botao('bi-arrow-clockwise', 'verde', 'Reativar', () => reativarProduto(p.id)));
+        } else {
+            acoes.append(
+                botao('bi-cart-plus', 'verde', 'Vender', () => selecionarProdutoVendaPorId(p.id)),
+                botao('bi-box-arrow-in-down', 'azul', 'Entrada de estoque', () => abrirEntradaEstoque(p.id)),
+                botao('bi-pencil', 'amarelo', 'Editar', () => abrirFormEdicao(p.id)),
+                botao('bi-trash', 'vermelho', 'Excluir', () => deletarProduto(p.id)));
+        }
+
+        const tr = criar('tr');
+        [produto, formatarMoeda(p.valor), selo, String(p.vendas || 0), acoes].forEach(conteudo => {
+            const td = criar('td');
+            td.append(conteudo);
+            tr.append(td);
         });
-    }
+        return tr;
+    }));
 
-    const totalEl = document.getElementById('total-vendas-produtos');
-    if (totalEl) totalEl.innerText = totalVendas;
-    if (!desativados) {
-        preencherSelectVenda(data);
+    if (!lista.length) {
+        const td = criar('td', 'vazio', termo ? 'Nenhum produto encontrado.'
+            : mostrandoDesativados ? 'Nenhum produto desativado.' : 'Nenhum produto cadastrado.');
+        td.colSpan = 5;
+        const tr = criar('tr');
+        tr.append(td);
+        tbody.append(tr);
     }
 }
+
+document.addEventListener('input', e => {
+    if (e.target.id === 'busca-estoque') desenharTabela();
+});
 
 function alternarVisualizacaoDesativados() {
     mostrandoDesativados = !mostrandoDesativados;
@@ -131,168 +147,9 @@ function reativarProduto(id) {
         .catch(err => alert(err.message || 'Erro ao reativar o produto.'));
 }
 
-// guarda produtos para usar na busca e venda
-function preencherSelectVenda(produtos) {
-    produtosVendaCache = produtos || [];
-    renderizarResultadosVenda('');
-}
-
-// carrega lista de produtos para vender
-function carregarProdutosVenda() {
-    fetch(API_URL)
-        .then(res => res.json())
-        .then(preencherSelectVenda)
-        .catch(err => console.error('Erro ao carregar venda:', err));
-}
-
-// busca produto para venda
-function configurarBuscaVenda() {
-    const busca = document.getElementById('venda-busca');
-    if (!busca) return;
-
-    busca.addEventListener('input', () => {
-        const selecionado = document.getElementById('venda-produto');
-        if (selecionado) selecionado.value = '';
-        atualizarInfoProdutoVenda(null);
-        renderizarResultadosVenda(busca.value);
-    });
-
-    busca.addEventListener('focus', () => renderizarResultadosVenda(busca.value));
-}
-
-// mostra os resultados da busca de venda
-function renderizarResultadosVenda(termo) {
-    const container = document.getElementById('venda-resultados');
-    if (!container) return;
-
-    const filtro = (termo || '').trim().toLowerCase();
-    const produtos = produtosVendaCache
-        .filter(p => !filtro || (p.nome || '').toLowerCase().includes(filtro))
-        .slice(0, 6);
-
-    if (!produtos.length) {
-        container.innerHTML = '<button type="button" class="venda-opcao" disabled>Nenhum produto encontrado</button>';
-        return;
-    }
-
-    container.innerHTML = '';
-    produtos.forEach(p => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'venda-opcao';
-        btn.disabled = (p.quantidade || 0) <= 0;
-        btn.innerHTML = `
-            <span>${p.nome}</span>
-            <small>Estoque: ${p.quantidade || 0} · R$ ${(p.valor || 0).toFixed(2)}</small>
-        `;
-        btn.onclick = () => selecionarProdutoVenda(p);
-        container.appendChild(btn);
-    });
-}
-
-// seleciona o produto escolhido para venda
-function selecionarProdutoVenda(produto) {
-    const produtoInput = document.getElementById('venda-produto');
-    const buscaInput = document.getElementById('venda-busca');
-
-    if (produtoInput) produtoInput.value = produto.id;
-    if (buscaInput) buscaInput.value = produto.nome || '';
-    atualizarInfoProdutoVenda(produto);
-    renderizarResultadosVenda(produto.nome || '');
-}
-
-// seleciona produto pelo id direto da tabela
+// o botão de carrinho da tabela adiciona o produto no caixa
 function selecionarProdutoVendaPorId(id) {
-    const produto = produtosVendaCache.find(p => Number(p.id) === Number(id));
-    if (!produto) return;
-    selecionarProdutoVenda(produto);
-
-    const quantidadeInput = document.getElementById('venda-quantidade');
-    if (quantidadeInput) quantidadeInput.focus();
-    document.querySelector('.venda-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-// atualiza o card de info do produto selecionado
-function atualizarInfoProdutoVenda(produto) {
-    const info = document.getElementById('venda-produto-info');
-    if (!info) return;
-
-    if (!produto) {
-        info.innerText = 'Nenhum produto selecionado.';
-        return;
-    }
-
-    info.innerText = `Estoque: ${produto.quantidade || 0} · Preço: R$ ${(produto.valor || 0).toFixed(2)} · Vendidos: ${produto.vendas || 0}`;
-}
-
-// chama a venda depois de selecionar o produto
-function registrarVendaSelecionada() {
-    const produtoId = document.getElementById('venda-produto').value;
-    const quantidade = parseInt(document.getElementById('venda-quantidade').value, 10);
-    const formaPagamento = document.getElementById('venda-pagamento').value;
-    const feedback = document.getElementById('venda-feedback');
-
-    if (!produtoId) {
-        if (feedback) {
-            feedback.className = 'd-block mt-3 text-warning';
-            feedback.innerText = 'Selecione um produto para vender.';
-        }
-        return;
-    }
-
-    if (!formaPagamento) {
-        if (feedback) {
-            feedback.className = 'd-block mt-3 text-warning';
-            feedback.innerText = 'Selecione a forma de pagamento.';
-        }
-        return;
-    }
-
-    registrarVenda(produtoId, quantidade, formaPagamento);
-}
-
-// envia a venda pro backend
-function registrarVenda(id, quantidade = 1, formaPagamento = 'Não informado') {
-    const qtd = parseInt(quantidade, 10);
-    const feedback = document.getElementById('venda-feedback');
-
-    if (!qtd || qtd <= 0) {
-        if (feedback) {
-            feedback.className = 'd-block mt-3 text-warning';
-            feedback.innerText = 'Informe uma quantidade válida.';
-        }
-        return;
-    }
-
-    fetch(`${API_URL}/${id}/vender`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantidade: qtd, formaPagamento })
-    })
-        .then(async res => {
-            const contentType = res.headers.get('content-type') || '';
-            const data = contentType.includes('application/json') ? await res.json() : {};
-            if (!res.ok) throw new Error(data.mensagem || 'Não foi possível registrar a venda.');
-            return data;
-        })
-        .then(resultado => {
-            const produto = resultado.produto || resultado;
-            if (feedback) {
-                feedback.className = 'd-block mt-3 text-success';
-                feedback.innerText = `Venda registrada: ${qtd} unidade(s) de ${produto.nome} em ${resultado.venda?.formaPagamento || formaPagamento}.`;
-            }
-            const qtdInput = document.getElementById('venda-quantidade');
-            if (qtdInput) qtdInput.value = 1;
-            carregarProdutos();
-        })
-        .catch(error => {
-            if (feedback) {
-                feedback.className = 'd-block mt-3 text-danger';
-                feedback.innerText = error.message;
-            } else {
-                alert(error.message);
-            }
-        });
+    window.adicionarAoCaixa(id);
 }
 
 // exclui produto do estoque
@@ -327,8 +184,9 @@ window.carregarListaEdicao = function () {
                 const li = document.createElement('li');
                 li.className = 'list-group-item bg-dark text-white d-flex justify-content-between align-items-center border-secondary';
                 li.innerHTML = `
-                    <span>${p.nome}</span>
+                    <span></span>
                     <button class="btn btn-sm btn-outline-warning" onclick="abrirFormEdicao(${p.id})">Selecionar</button>`;
+                li.querySelector('span').textContent = p.nome;
                 lista.appendChild(li);
             });
         });

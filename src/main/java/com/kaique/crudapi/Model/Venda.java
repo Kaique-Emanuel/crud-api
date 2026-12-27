@@ -21,8 +21,11 @@ public class Venda {
     private String formaPagamento;
     private LocalDateTime dataHora;
     private String vendedor;
+    private String codigoVenda; // mesmo código = mesma compra
 
 
+    public String getCodigoVenda() { return codigoVenda; }
+    public void setCodigoVenda(String codigoVenda) { this.codigoVenda = codigoVenda; }
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Produto getProduto() { return produto; }

@@ -82,11 +82,12 @@ function carregarHistoricoDashboard() {
                 item.className = 'venda-historico-item';
                 item.innerHTML = `
                     <div>
-                        <strong>${v.produtoNome || 'Produto'}</strong>
+                        <strong></strong>
                         <small>${formatarDataHora(v.dataHora)} · ${v.formaPagamento || 'Não informado'}</small>
                     </div>
                     <span>${v.quantidade}x · R$ ${(v.valorTotal || 0).toFixed(2)}</span>
                 `;
+                item.querySelector('strong').textContent = v.produtoNome || 'Produto';
                 container.appendChild(item);
             });
         })

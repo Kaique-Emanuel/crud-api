@@ -78,7 +78,7 @@ public Map<String, Object> ranking(@RequestParam(required = false) Integer ano,
         linha.put("fotoUrl", usuario != null ? usuario.getFotoUrl() : null);
         linha.put("faturamento", somarFaturamento(vendas));
         linha.put("itens", somarItens(vendas));
-        linha.put("vendas", vendas.size());
+        linha.put("vendas", contarVendas(vendas));
         lista.add(linha);
     });
 
@@ -124,9 +124,21 @@ public Map<String, Object> ranking(@RequestParam(required = false) Integer ano,
     dados.put("ranking", lista);
     dados.put("faturamentoTotal", somarFaturamento(visiveis));
     dados.put("itensTotal", somarItens(visiveis));
-    dados.put("vendasTotal", visiveis.size());
+    dados.put("vendasTotal", contarVendas(visiveis));
     dados.put("anos", anos);
     return dados;
+}
+
+private List<Venda> umaPorCompra(List<Venda> vendas) {
+    Map<String, Venda> compras = new LinkedHashMap<>();
+    // vendas antigas não têm código, então cada uma conta sozinha
+    vendas.forEach(v -> compras.putIfAbsent(
+            v.getCodigoVenda() != null ? v.getCodigoVenda() : "id-" + v.getId(), v));
+    return new ArrayList<>(compras.values());
+}
+
+private int contarVendas(List<Venda> vendas) {
+    return umaPorCompra(vendas).size();
 }
 
 private boolean ehAdmin(Authentication auth) {
@@ -185,14 +197,19 @@ private int somarItens(List<Venda> vendas) {
                 .map(e -> e.getKey() + " (" + e.getValue() + ")")
                 .orElse("Sem vendas");
 
-        String pagamentoMaisUsado = vendas.stream()
-                .collect(Collectors.groupingBy(Venda::getFormaPagamento, Collectors.counting()))
+        // uma linha por compra, para não contar cada item como uma venda
+        List<Venda> compras = umaPorCompra(vendas);
+
+        String pagamentoMaisUsado = compras.stream()
+                .collect(Collectors.groupingBy(
+                        x -> x.getFormaPagamento() != null ? x.getFormaPagamento() : "Não informado",
+                        Collectors.counting()))
                 .entrySet().stream()
                 .max(Map.Entry.comparingByValue())
                 .map(e -> e.getKey() != null ? e.getKey() : "Não informado")
                 .orElse("Sem vendas");
 
-        Map<String, Long> pagamentos = vendas.stream()
+        Map<String, Long> pagamentos = compras.stream()
                 .collect(Collectors.groupingBy(
                         v -> v.getFormaPagamento() != null ? v.getFormaPagamento() : "Não informado",
                         LinkedHashMap::new,
@@ -211,7 +228,7 @@ private int somarItens(List<Venda> vendas) {
         dados.put("pagamentoMaisUsado", pagamentoMaisUsado);
         dados.put("pagamentos", pagamentos);
         dados.put("estoqueBaixo", estoqueBaixo);
-        dados.put("totalVendasRegistradas", vendas.size());
+        dados.put("totalVendasRegistradas", contarVendas(vendas));
         return dados;
     }
 }
