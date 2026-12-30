@@ -1,5 +1,7 @@
 # Estoque — Sistema de Gestão de Estoque e Vendas
 
+**Demo online:** https://servidor.tailbd504e.ts.net (hospedada em um servidor caseiro; pode ficar temporariamente fora do ar)
+
 Sistema de controle de estoque com autenticação, controle de acesso por papel (admin/usuário) e registro de vendas com atualização automática de estoque, construído com **Spring Boot** e **Spring Security** no backend, banco de dados relacional para persistência, e um frontend em **JavaScript puro** consumindo a própria API REST.
 
 Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu para um sistema completo: cadastro e gestão de produtos, registro de vendas com validação de estoque, geração de relatórios, e um painel administrativo com controle de usuários e permissões.
