@@ -1,5 +1,7 @@
 # Estoque — Sistema de Gestão de Estoque e Vendas
 
+**Demo online:** https://servidor.tailbd504e.ts.net (hospedada em um servidor caseiro; pode ficar temporariamente fora do ar)
+
 Sistema de controle de estoque com autenticação, controle de acesso por papel (admin/usuário) e registro de vendas com atualização automática de estoque, construído com **Spring Boot** e **Spring Security** no backend, banco de dados relacional para persistência, e um frontend em **JavaScript puro** consumindo a própria API REST.
 
 Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu para um sistema completo: cadastro e gestão de produtos, registro de vendas com validação de estoque, geração de relatórios, e um painel administrativo com controle de usuários e permissões.
@@ -28,6 +30,30 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 
 ---
 
+## Infraestrutura
+
+A demo roda em um **notebook antigo reaproveitado como servidor caseiro** (Intel Core i3 de 2010, 2 GB de RAM), sem serviço de hospedagem pago.
+
+```mermaid
+flowchart LR
+    A[Navegador] -- HTTPS --> B[Tailscale Funnel]
+    B --> C[Spring Boot :8080]
+    C --> D[(MariaDB)]
+    subgraph Servidor caseiro - Debian 13
+    C
+    D
+    end
+```
+
+- **Sistema:** Debian 13, sem interface gráfica
+- **Execução:** serviço do `systemd` com usuário próprio para a aplicação e reinício automático em caso de falha
+- **Memória:** heap do Java limitado a 384 MB, por causa do hardware
+- **Segredos:** senhas e chave de cadastro ficam em um arquivo de ambiente no servidor, fora do repositório
+- **Acesso externo:** HTTPS pelo Tailscale Funnel, sem abrir portas no roteador
+- **Atualização:** o `.jar` é gerado na máquina de desenvolvimento e copiado por `scp`, com backup do banco antes da troca
+
+---
+
 ## Funcionalidades
 
 - **Autenticação e autorização** — login por sessão via Spring Security, senhas criptografadas com BCrypt, controle de acesso por papel (`ADMIN` / `USER`)
@@ -40,7 +66,7 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 - **Ranking e gráficos** — ranking de vendedores com filtro por período; o vendedor vê apenas os próprios números e o topo da lista
 - **Cadastro com chave de acesso** — novas contas exigem uma chave definida no servidor
 - **Perfil de usuário** — foto de perfil persistida no banco de dados (por usuário, não local ao navegador), troca de senha
-- **Dados de exemplo automáticos** — na primeira inicialização, o usuário `admin` e alguns produtos de exemplo são criados automaticamente, permitindo avaliar o sistema completo sem nenhuma configuração manual prévia
+- **Dados de exemplo automáticos** — na primeira inicialização, o usuário `admin` e alguns produtos de exemplo são criados automaticamente
 
 ---
 
@@ -49,7 +75,7 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 | Camada         | Tecnologia                                              |
 |----------------|-----------------------------------------------------------|
 | Backend        | Java 21, Spring Boot, Spring Security, Spring Data JPA    |
-| Banco de dados | MySQL                                                      |
+| Banco de dados | MySQL (desenvolvimento), MariaDB (servidor)                |
 | Frontend       | HTML, CSS, JavaScript puro (Fetch API), Bootstrap 5        |
 | Build          | Maven                                                      |
 

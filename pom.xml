@@ -39,6 +39,11 @@
 
 		<!-- MySQL connector is managed by Spring Boot, no fixed version needed for PlanetScale SSL support -->
 		<dependency>
+			<groupId>org.mariadb.jdbc</groupId>
+			<artifactId>mariadb-java-client</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
