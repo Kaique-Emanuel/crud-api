@@ -85,7 +85,7 @@ function carregarHistoricoDashboard() {
                         <strong></strong>
                         <small>${formatarDataHora(v.dataHora)} · ${v.formaPagamento || 'Não informado'}</small>
                     </div>
-                    <span>${v.quantidade}x · R$ ${(v.valorTotal || 0).toFixed(2)}</span>
+                    <span>${v.quantidade}x · ${(v.valorTotal || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                 `;
                 item.querySelector('strong').textContent = v.produtoNome || 'Produto';
                 container.appendChild(item);

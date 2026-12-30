@@ -6,6 +6,28 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 
 ---
 
+## Telas
+
+![Dashboard com análise de vendas](docs/img/dashboard.png)
+
+| Caixa | Recibo |
+|---|---|
+| ![Tela de caixa](docs/img/caixa.png) | ![Comprovante de venda](docs/img/recibo.png) |
+
+| Produtos | Ranking de vendedores |
+|---|---|
+| ![Controle de estoque](docs/img/produtos.png) | ![Ranking de vendedores](docs/img/ranking.png) |
+
+| Relatórios | Usuários |
+|---|---|
+| ![Relatórios](docs/img/relatorios.png) | ![Gestão de usuários](docs/img/usuarios.png) |
+
+| Login |
+|---|
+| ![Tela de login](docs/img/login.png) |
+
+---
+
 ## Funcionalidades
 
 - **Autenticação e autorização** — login por sessão via Spring Security, senhas criptografadas com BCrypt, controle de acesso por papel (`ADMIN` / `USER`)
