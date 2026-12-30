@@ -30,27 +30,7 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 
 ---
 
-## Infraestrutura
-
-A demo roda em um **notebook antigo reaproveitado como servidor caseiro** (Intel Core i3 de 2010, 2 GB de RAM), sem serviço de hospedagem pago.
-
-```mermaid
-flowchart LR
-    A[Navegador] -- HTTPS --> B[Tailscale Funnel]
-    B --> C[Spring Boot :8080]
-    C --> D[(MariaDB)]
-    subgraph Servidor caseiro - Debian 13
-    C
-    D
-    end
-```
-
-- **Sistema:** Debian 13, sem interface gráfica
-- **Execução:** serviço do `systemd` com usuário próprio para a aplicação e reinício automático em caso de falha
-- **Memória:** heap do Java limitado a 384 MB, por causa do hardware
-- **Segredos:** senhas e chave de cadastro ficam em um arquivo de ambiente no servidor, fora do repositório
-- **Acesso externo:** HTTPS pelo Tailscale Funnel, sem abrir portas no roteador
-- **Atualização:** o `.jar` é gerado na máquina de desenvolvimento e copiado por `scp`, com backup do banco antes da troca
+A demo roda no meu [servidor caseiro](https://github.com/Kaique-Emanuel/servidor-caseiro).
 
 ---
 
