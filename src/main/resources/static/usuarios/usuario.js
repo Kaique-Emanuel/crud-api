@@ -28,6 +28,12 @@ function carregarUsuarios() {
         });
 }
 
+// troca caracteres especiais para o texto do usuário não virar HTML
+function escapar(texto) {
+    return String(texto ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
 // renderiza os cards de usuario
 function renderizarCards(lista) {
             const grid  = document.getElementById('grid-usuarios');
@@ -42,7 +48,7 @@ function renderizarCards(lista) {
             grid.innerHTML = '';
             lista.forEach((u, i) => {
                 const isAdmin   = (u.role || 'USER') === 'ADMIN';
-                const roleLabel = u.role || 'USER';
+                const roleLabel = isAdmin ? 'ADMIN' : 'USER';
                 const inicial   = (u.login || '?')[0].toUpperCase();
                 const resetPendente = u.resetSolicitado === true;
  
@@ -52,7 +58,7 @@ function renderizarCards(lista) {
                 card.innerHTML = `
                     <div class="card-header-row">
                         <div class="card-avatar ${isAdmin ? 'admin-av' : 'user-av'}">
-                            ${u.fotoUrl ? `<img src="${u.fotoUrl}" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;">` : inicial}
+                            ${u.fotoUrl ? `<img src="${escapar(u.fotoUrl)}" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;">` : escapar(inicial)}
                         </div>
                         <div class="card-badges">
                             ${resetPendente ? '<span class="reset-badge"><i class="bi bi-key"></i> RESET</span>' : ''}
@@ -60,8 +66,8 @@ function renderizarCards(lista) {
                         </div>
                     </div>
                     <div style="margin-bottom:0.5rem">
-                        <div class="card-login">${u.login || '—'}</div>
-                        <div class="card-email">${u.email || 'sem e-mail'}</div>
+                        <div class="card-login">${escapar(u.login || '—')}</div>
+                        <div class="card-email">${escapar(u.email || 'sem e-mail')}</div>
                         ${resetPendente ? '<div class="card-reset-info">Usuário solicitou uma nova senha.</div>' : ''}
                     </div>
                     <div class="card-id"># ID ${u.id}</div>
@@ -70,7 +76,7 @@ function renderizarCards(lista) {
                         <button class="btn-acao btn-role"    onclick="alternarRole(${u.id},'${roleLabel}')">
                             <i class="bi bi-shield${isAdmin ? '-x' : '-check'}"></i> ${isAdmin ? 'Rebaixar' : 'Promover'}
                         </button>
-                        <button class="btn-acao btn-deletar" onclick="deletarUsuario(${u.id},'${u.login}')"><i class="bi bi-trash"></i> Deletar</button>
+                        <button class="btn-acao btn-deletar" onclick="deletarUsuario(${u.id})"><i class="bi bi-trash"></i> Deletar</button>
                     </div>`;
                 grid.appendChild(card);
             });
@@ -177,7 +183,8 @@ function renderizarCards(lista) {
         }
  
         // deleta usuario
-        function deletarUsuario(id, login) {
+        function deletarUsuario(id) {
+            const login = todosUsuarios.find(u => u.id === id)?.login || '';
             if (!confirm(`Excluir "${login}"? Esta ação não pode ser desfeita.`)) return;
             fetch(`${API}/${id}`, { method: 'DELETE' })
                 .then(r => { if (r.ok) carregarUsuarios(); else alert('Erro ao deletar.'); })

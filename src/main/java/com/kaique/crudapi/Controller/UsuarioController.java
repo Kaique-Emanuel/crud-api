@@ -16,7 +16,6 @@ import java.util.UUID;
 
 
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/usuario")
 

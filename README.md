@@ -14,8 +14,11 @@ Este projeto nasceu como um estudo prático de desenvolvimento backend e evoluiu
 - **Controle de estoque** — registro de vendas com baixa automática de estoque (operação transacional), e entrada manual de itens
 - **Relatórios de vendas** — faturamento do dia e total, produto mais vendido e forma de pagamento mais usada, calculados em tempo real com Java Streams; o indicador de estoque baixo considera apenas produtos ativos
 - **Gestão de usuários** — painel administrativo para promover/rebaixar permissões, gerar senha temporária e visualizar solicitações de reset
+- **Caixa** — venda com carrinho, cálculo de troco e recibo
+- **Ranking e gráficos** — ranking de vendedores com filtro por período; o vendedor vê apenas os próprios números e o topo da lista
+- **Cadastro com chave de acesso** — novas contas exigem uma chave definida no servidor
 - **Perfil de usuário** — foto de perfil persistida no banco de dados (por usuário, não local ao navegador), troca de senha
-- **Dados de exemplo automáticos** — na primeira inicialização, um usuário administrador e alguns produtos de exemplo são criados automaticamente, permitindo avaliar o sistema completo sem nenhuma configuração manual prévia
+- **Dados de exemplo automáticos** — na primeira inicialização, o usuário `admin` e alguns produtos de exemplo são criados automaticamente, permitindo avaliar o sistema completo sem nenhuma configuração manual prévia
 
 ---
 
@@ -85,16 +88,14 @@ A aplicação sobe em `http://localhost:8080`.
 
 ### 3. Primeiro acesso
 
-Na primeira inicialização, caso o banco esteja vazio, o sistema cria automaticamente:
+Antes de iniciar, defina a senha do administrador e a chave de cadastro:
 
-- Um usuário administrador:
-  - **Login:** `admin`
-  - **Senha:** `admin123`
-- Alguns produtos de exemplo, para que o sistema já possa ser avaliado com dados reais desde o primeiro acesso
+```bash
+export ADMIN_SENHA=escolha_uma_senha_forte
+export CHAVE_CADASTRO=escolha_uma_chave
+```
 
-> ⚠️ Recomenda-se trocar a senha do administrador imediatamente após o primeiro login, através do menu de perfil.
-
-Isso garante que qualquer pessoa que clone o repositório consiga acessar o sistema completo — incluindo o painel de gestão de usuários e produtos — sem precisar de ferramentas externas como Postman ou de popular o banco manualmente.
+Com o banco vazio, o sistema cria o usuário `admin` e alguns produtos de exemplo. Sem `ADMIN_SENHA`, uma senha aleatória é gerada e aparece uma única vez no terminal. Sem `CHAVE_CADASTRO`, ninguém consegue criar novas contas.
 
 ---
 
@@ -102,7 +103,7 @@ Isso garante que qualquer pessoa que clone o repositório consiga acessar o sist
 
 | Método | Rota                          | Acesso        | Descrição                                       |
 |--------|-------------------------------|---------------|----------------------------------------------------|
-| POST   | `/usuario`                     | Público       | Cadastro de novo usuário                            |
+| POST   | `/usuario`                     | Público       | Cadastro de novo usuário (exige a chave)            |
 | GET    | `/usuario/me`                  | Autenticado   | Dados do usuário logado                             |
 | POST   | `/usuario/foto`                | Autenticado   | Atualiza a foto de perfil                           |
 | POST   | `/usuario/alterar-senha`       | Autenticado   | Troca a própria senha                               |
@@ -117,6 +118,8 @@ Isso garante que qualquer pessoa que clone o repositório consiga acessar o sist
 | POST   | `/produto/{id}/reativar`       | Autenticado   | Reativa um produto previamente desativado           |
 | POST   | `/produto/{id}/vender`         | Autenticado   | Registra venda e baixa estoque                      |
 | POST   | `/produto/{id}/entrada`        | Autenticado   | Registra entrada de estoque                         |
+| POST   | `/caixa/finalizar`             | Autenticado   | Finaliza a venda do carrinho                        |
+| GET    | `/venda/ranking`               | Autenticado   | Ranking de vendedores                               |
 | GET    | `/venda/relatorio`             | Autenticado   | Relatório agregado de vendas                        |
 
 ---
@@ -158,3 +161,7 @@ src/main/resources/
 ## Autor
 
 Desenvolvido por **Kaique Emanuel**, estudante de Engenharia de Software.
+
+## Licença
+
+Copyright © 2026 Kaique Emanuel Silva. Todos os direitos reservados. Veja o arquivo `LICENSE`.

@@ -18,7 +18,6 @@ import com.kaique.crudapi.Model.Usuario;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/venda")
 public class VendaController {

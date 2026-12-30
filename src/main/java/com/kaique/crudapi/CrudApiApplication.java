@@ -4,11 +4,14 @@ import com.kaique.crudapi.Interface.ProdutoRepository;
 import com.kaique.crudapi.Interface.UsuarioRepository;
 import com.kaique.crudapi.Model.Produto;
 import com.kaique.crudapi.Model.Usuario;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.UUID;
 
 @SpringBootApplication
 public class CrudApiApplication {
@@ -18,16 +21,24 @@ public class CrudApiApplication {
 	}
 
 	@Bean
-	public CommandLineRunner criarAdminPadrao(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+	public CommandLineRunner criarAdminPadrao(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+			@Value("${app.admin-senha:}") String senhaConfigurada) {
 		return args -> {
 			Usuario adminExistente = usuarioRepository.findByLogin("admin");
 			if (adminExistente == null) {
 				Usuario admin = new Usuario();
 				admin.setLogin("admin");
 				admin.setEmail("admin@sistema.com");
-				admin.setSenha(passwordEncoder.encode("admin123"));
+				// sem ADMIN_SENHA definida, gera uma senha aleatória e mostra uma única vez
+				String senha = senhaConfigurada.isBlank()
+						? UUID.randomUUID().toString().substring(0, 12)
+						: senhaConfigurada;
+				admin.setSenha(passwordEncoder.encode(senha));
 				admin.setRole("ADMIN");
 				usuarioRepository.save(admin);
+				if (senhaConfigurada.isBlank()) {
+					System.out.println("Usuário admin criado. Senha inicial: " + senha);
+				}
 			}
 		};
 	}
